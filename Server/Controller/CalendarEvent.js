@@ -3,7 +3,7 @@ import Meeting from "../model/Meeting.model.js";
 import { Employee } from "../model/Employee.model.js";
 import Interview from "../model/Interview.model.js";
 import Task from "../model/Task.model.js";
-import CompanyEvent from "../model/Evemt.model.js";
+import Event from "../model/Event.model.js";
 import ApiError from "../utils/ApiError.js";
 import ApiResponse from "../utils/ApiResponse.js";
 import { logActivity } from "../utils/activityLogger.js";

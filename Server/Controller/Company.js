@@ -1,23 +1,13 @@
 import { Company } from "../model/Company.model.js";
 import { Employee } from "../model/Employee.model.js";
-import { Department } from "../model/Department.mode.js";
+import { Department } from "../model/Department.model.js";
 import ApiError from "../utils/ApiError.js";
 import ApiResponse from "../utils/ApiResponse.js";
 import bcrypt from "bcrypt";
 import crypto from "crypto";
 import { sendEmail } from "../utils/mailService.js";
 import { notify } from "../utils/notificationService.js";
-
-export const generateEmployeeId = async () => {
-  const last = await Employee.findOne().sort({ createdAt: -1 });
-  let num = 1;
-  if (last?.employeeId && /^\d+$/.test(last.employeeId)) {
-    num = parseInt(last.employeeId, 10) + 1;
-  } else {
-    num = Math.floor(1 + Math.random() * 9000);
-  }
-  return String(num);
-};
+import { generateEmployeeId } from "../utils/employeeId.js";
 
 export const createSlug = (name) =>
   name

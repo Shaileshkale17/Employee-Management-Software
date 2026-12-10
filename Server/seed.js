@@ -4,19 +4,23 @@ import dotenv from "dotenv";
 dotenv.config();
 
 import { Employee } from "./model/Employee.model.js";
-import { Department } from "./model/Department.mode.js";
+import { Department } from "./model/Department.model.js";
 import { Company } from "./model/Company.model.js";
 import Job from "./model/Job.model.js";
 import Candidate from "./model/Candidate.model.js";
 import Application from "./model/Application.model.js";
 
 const makeId = async () => {
-  const last = await Employee.findOne().sort({ createdAt: -1 });
-  let num = 1;
-  if (last?.employeeId && /^\d+$/.test(last.employeeId)) {
-    num = parseInt(last.employeeId, 10) + 1;
+  const year = new Date().getFullYear();
+  const last = await Employee.findOne({ employeeId: { $regex: `^${year}-` } })
+    .sort({ employeeId: -1 })
+    .select("employeeId");
+  let seq = 0;
+  if (last?.employeeId) {
+    const m = /^(\d+)$/.exec(String(last.employeeId).slice(5));
+    if (m) seq = parseInt(m[1], 10);
   }
-  return String(num);
+  return `${year}-${String(seq + 1).padStart(4, "0")}`;
 };
 
 const users = [
