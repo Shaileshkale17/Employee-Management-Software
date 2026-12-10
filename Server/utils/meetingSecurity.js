@@ -2,12 +2,15 @@ import crypto from "crypto";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
 
-const JWT_SECRET = process.env.JWT_SECRET;
-if (!JWT_SECRET) {
-  throw new Error(
-    "JWT_SECRET must be set in the environment. Refusing to sign meeting/guest tokens with a public fallback."
-  );
-}
+const getJwtSecret = () => {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    throw new Error(
+      "JWT_SECRET must be set in the environment. Refusing to sign meeting/guest tokens with a public fallback."
+    );
+  }
+  return secret;
+};
 
 const ALPHABET = "abcdefghijklmnopqrstuvwxyz";
 const DIGITS = "0123456789";
@@ -53,11 +56,11 @@ export const verifyHash = async (value, hash) => {
  * Carries the meetingId + a purpose so a token cannot be replayed elsewhere.
  */
 export const signMeetingLink = ({ meetingId, purpose = "join", expiresIn = "7d" }) =>
-  jwt.sign({ meetingId, purpose }, JWT_SECRET, { expiresIn });
+  jwt.sign({ meetingId, purpose }, getJwtSecret(), { expiresIn });
 
 export const verifyMeetingLink = (token) => {
   try {
-    return jwt.verify(token, JWT_SECRET);
+    return jwt.verify(token, getJwtSecret());
   } catch {
     return null;
   }
@@ -68,11 +71,11 @@ export const verifyMeetingLink = (token) => {
  * Carries the meeting id, guest email and a session id.
  */
 export const signGuestToken = ({ meetingId, email, name, sessionId, expiresIn = "12h" }) =>
-  jwt.sign({ meetingId, email, name, guest: true, sessionId }, JWT_SECRET, { expiresIn });
+  jwt.sign({ meetingId, email, name, guest: true, sessionId }, getJwtSecret(), { expiresIn });
 
 export const verifyGuestToken = (token) => {
   try {
-    const decoded = jwt.verify(token, JWT_SECRET);
+    const decoded = jwt.verify(token, getJwtSecret());
     if (!decoded.guest) return null;
     return decoded;
   } catch {
@@ -81,11 +84,11 @@ export const verifyGuestToken = (token) => {
 };
 
 export const signEmployeeMeetingToken = ({ meetingId, userId, role, expiresIn = "12h" }) =>
-  jwt.sign({ meetingId, userId, meetingRole: role }, JWT_SECRET, { expiresIn });
+  jwt.sign({ meetingId, userId, meetingRole: role }, getJwtSecret(), { expiresIn });
 
 export const verifyEmployeeMeetingToken = (token) => {
   try {
-    return jwt.verify(token, JWT_SECRET);
+    return jwt.verify(token, getJwtSecret());
   } catch {
     return null;
   }

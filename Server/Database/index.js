@@ -88,8 +88,8 @@ const ConnectDB = async () => {
       console.error("Index migration failed (continuing):", error.message);
     }
   } catch (error) {
-    console.log(error);
-    process.exit(1);
+    console.error("Database connection failed:", error.message);
+    throw error;
   }
 };
 

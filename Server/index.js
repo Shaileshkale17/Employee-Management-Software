@@ -161,11 +161,13 @@ app.use((err, req, res, next) => {
 
 ConnectDB()
   .then(() => {
-    server.listen(PORT, () => {
-      console.log(`Listening on port: ${PORT}`);
-      startReminderScheduler(io);
-      startAttendanceScheduler();
-    });
+    if (!process.env.VERCEL) {
+      server.listen(PORT, () => {
+        console.log(`Listening on port: ${PORT}`);
+        startReminderScheduler(io);
+        startAttendanceScheduler();
+      });
+    }
 
     const joinRooms = async (socket, userId) => {
       if (!userId) return;
@@ -691,3 +693,5 @@ ConnectDB()
   .catch((err) => {
     console.error("Database connection failed:", err);
   });
+
+export default app;
