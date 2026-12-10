@@ -48,6 +48,18 @@ export const uploadLogo = multer({
   },
 }).single("logo");
 
+export const uploadProfileImage = multer({
+  storage,
+  limits: { fileSize: 2 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    const allowed = ["image/png", "image/jpeg", "image/webp"];
+    if (allowed.includes(file.mimetype)) {
+      return cb(null, true);
+    }
+    cb(new Error("Invalid image type"));
+  },
+}).single("profileImg");
+
 export const cloudinaryUpload = async (req, res, next) => {
   try {
     const files = req.file ? [req.file] : req.files || [];
