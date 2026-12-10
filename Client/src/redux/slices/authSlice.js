@@ -33,8 +33,12 @@ const authSlice = createSlice({
     setPendingMfa: (state, action) => {
       state.pendingMfa = action.payload;
     },
+    setUser: (state, action) => {
+      state.user = action.payload;
+      localStorage.setItem("user", JSON.stringify(action.payload));
+    },
   },
 });
 
-export const { login, logout, setPendingMfa } = authSlice.actions;
+export const { login, logout, setPendingMfa, setUser } = authSlice.actions;
 export default authSlice.reducer;

@@ -9,6 +9,7 @@ import { logout } from "./redux/slices/authSlice";
 import "react-toastify/dist/ReactToastify.css";
 
 const PUBLIC_PATHS = [
+  "/",
   "/careers",
   "/register-company",
   "/verify-company-email",
@@ -26,6 +27,10 @@ function App() {
   const { user } = useSelector((state) => state?.auth);
   const { mode } = useSelector((state) => state?.theme);
 
+  const isPublic = PUBLIC_PATHS.some(
+    (p) => location.pathname === p || location.pathname.startsWith(`${p}/`),
+  );
+
   useEffect(() => {
     const handleAuthExpired = () => {
       dispatch(logout());
@@ -36,17 +41,16 @@ function App() {
   }, [dispatch, navigate]);
 
   useEffect(() => {
-    const isPublic = PUBLIC_PATHS.some(
-      (p) => location.pathname === p || location.pathname.startsWith(`${p}/`),
-    );
     if (!user?.token && !isPublic) {
       navigate("/");
     }
-  }, [user?.token, navigate, location.pathname]);
+  }, [user?.token, navigate, isPublic]);
+
+  const showChrome = user?.token && !isPublic;
 
   return (
     <div className="min-h-screen bg-surface-100">
-      {user?.token && <Navber />}
+      {showChrome && <Navber />}
       <ToastContainer
         position="top-right"
         autoClose={3000}
@@ -67,7 +71,7 @@ function App() {
       >
         <Outlet />
       </Suspense>
-      {user?.token && <Footer />}
+      {showChrome && <Footer />}
     </div>
   );
 }
