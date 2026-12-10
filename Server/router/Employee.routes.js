@@ -14,6 +14,7 @@ import {
   toggleMfa,
   getProfile,
   updateProfile,
+  updateProfileImage,
   getEmployeeStats,
   getEmployeeDirectory,
 } from "../Controller/Employee.js";
@@ -23,6 +24,7 @@ import {
   authorize,
 } from "../Middlewares/AuthMiddleware.js";
 import { authLimiter } from "../Middlewares/rateLimiter.js";
+import { uploadProfileImage, cloudinaryUpload } from "../Middlewares/uploadMiddleware.js";
 
 const router = express.Router();
 
@@ -38,6 +40,12 @@ router.use(authMiddleware, tenantMiddleware);
 
 router.get("/profile", (req, res) => getProfile(req, res));
 router.put("/profile", (req, res) => updateProfile(req, res));
+router.put(
+  "/profile-image",
+  uploadProfileImage,
+  cloudinaryUpload,
+  (req, res) => updateProfileImage(req, res)
+);
 router.put("/change-password", (req, res) => changePassword(req, res));
 router.put("/mfa", (req, res) => toggleMfa(req, res));
 router.get("/stats", (req, res) => getEmployeeStats(req, res));

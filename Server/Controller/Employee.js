@@ -15,21 +15,11 @@ import {
 import { sendOtpEmail, sendWelcomeEmail, appBaseUrl } from "../utils/mailService.js";
 import { Company } from "../model/Company.model.js";
 import { logActivity } from "../utils/activityLogger.js";
+import { generateEmployeeId } from "../utils/employeeId.js";
 
 const JWT_SECRET = process.env.JWT_SECRET;
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || "1d";
 const OTP_TTL_MINUTES = 10;
-
-export const generateEmployeeId = async () => {
-  const last = await Employee.findOne().sort({ createdAt: -1 });
-  let num = 1;
-  if (last?.employeeId && /^\d+$/.test(last.employeeId)) {
-    num = parseInt(last.employeeId, 10) + 1;
-  } else {
-    num = Math.floor(1 + Math.random() * 9000);
-  }
-  return String(num);
-};
 
 const signToken = (user) =>
   jwt.sign(
@@ -105,11 +95,9 @@ export const createEmployee = async (req, res) => {
       return res.status(400).json(new ApiError(400, "Employee already exists"));
     }
 
-    const employeeId = await generateEmployeeId();
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    const newEmployee = await Employee.create({
-      employeeId,
+    const payload = {
       name: sanitizeString(name, 100),
       email: String(email).toLowerCase().trim(),
       password: hashedPassword,
@@ -132,7 +120,20 @@ export const createEmployee = async (req, res) => {
         paymentFrequency: salary.paymentFrequency || "Monthly",
       },
       status: "Active",
-    });
+    };
+
+    // employeeId must be unique; retry with a fresh id on a duplicate-key race.
+    let newEmployee;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      try {
+        const generatedEmployeeId = await generateEmployeeId();
+        newEmployee = await Employee.create({ ...payload, employeeId: generatedEmployeeId });
+        break;
+      } catch (error) {
+        if (error?.code === 11000 && attempt < 2) continue;
+        throw error;
+      }
+    }
 
     if (req.companyId && newEmployee._id) {
       await notify({
@@ -140,7 +141,7 @@ export const createEmployee = async (req, res) => {
         recipient: newEmployee._id,
         companyId: req.companyId,
         title: "Welcome aboard",
-        message: `Welcome ${newEmployee.name}! Your account has been created. Your Employee ID is ${employeeId}.`,
+        message: `Welcome ${newEmployee.name}! Your account has been created. Your Employee ID is ${newEmployee.employeeId}.`,
         type: "system",
         link: "/overview",
       });
@@ -470,13 +471,10 @@ export const getProfile = async (req, res) => {
 };
 
 export const updateProfile = async (req, res) => {
-  const allowed = ["name", "phone", "address", "designation", "profileImg", "workLocation", "skills"];
+  const allowed = ["phone", "address", "designation", "profileImg", "workLocation", "skills"];
   const update = {};
   for (const key of allowed) {
     if (req.body[key] !== undefined) update[key] = req.body[key];
-  }
-  if (update.name !== undefined && !String(update.name).trim()) {
-    return res.status(400).json(new ApiError(400, "Name cannot be empty"));
   }
   if (update.workLocation !== undefined) {
     const valid = ["on-site", "hybrid", "Remote", "Office"];
@@ -498,6 +496,33 @@ export const updateProfile = async (req, res) => {
       ip: req.ip,
     });
     return res.status(200).json(new ApiResponse(200, user, "Profile updated successfully"));
+  } catch (error) {
+    return res.status(500).json(new ApiError(500, error.message));
+  }
+};
+
+export const updateProfileImage = async (req, res) => {
+  const url = req.file?.url || req.file?.cloudinaryUrl;
+  if (!url) {
+    return res.status(400).json(new ApiError(400, "No image uploaded"));
+  }
+  try {
+    const user = await Employee.findByIdAndUpdate(
+      req.user.id,
+      { profileImg: url },
+      { new: true }
+    ).select("-password -otp -otpExpiresAt -emailVerificationToken -salaryHistory");
+    if (!user) {
+      return res.status(404).json(new ApiError(404, "User not found"));
+    }
+    await logActivity({
+      companyId: user.companyId,
+      actor: user._id,
+      action: "profile.image_updated",
+      module: "profile",
+      ip: req.ip,
+    });
+    return res.status(200).json(new ApiResponse(200, user, "Profile image updated successfully"));
   } catch (error) {
     return res.status(500).json(new ApiError(500, error.message));
   }

@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { Department } from "../model/Department.mode.js";
+import { Department } from "../model/Department.model.js";
 import { Employee } from "../model/Employee.model.js";
 import ApiError from "../utils/ApiError.js";
 import ApiResponse from "../utils/ApiResponse.js";

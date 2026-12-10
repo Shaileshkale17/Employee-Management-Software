@@ -24,7 +24,8 @@ const Navbar = () => {
   const profileRef = useRef(null);
   const socketRef = useRef(null);
 
-  const { employeeId, FullName, role, email, img } = user?.user || {};
+  const { employeeId, FullName, role, email, img, profileImg } = user?.user || {};
+  const avatarSrc = img || profileImg || "";
 
   const fetchUnread = () => {
     if (!user?.token) return;
@@ -170,7 +171,7 @@ const Navbar = () => {
             title="Profile"
             aria-expanded={showProfile}>
             <img
-              src={profile}
+              src={avatarSrc || profile}
               alt=""
               className="w-9 h-9 object-cover rounded-full border border-ink-200 dark:border-ink-700"
             />
@@ -195,7 +196,7 @@ const Navbar = () => {
                     className={`w-24 h-24 object-cover rounded-full border-4 shadow-lg ${
                       isOnline ? "border-emerald-400" : "border-ink-200"
                     }`}
-                    src={img || profileIcon}
+                    src={avatarSrc || profileIcon}
                     alt={FullName || "Profile"}
                   />
                   <span

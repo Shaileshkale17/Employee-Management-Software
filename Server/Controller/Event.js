@@ -1,4 +1,4 @@
-import Event from "../model/Evemt.model.js";
+import Event from "../model/Event.model.js";
 import ApiError from "../utils/ApiError.js";
 import ApiResponse from "../utils/ApiResponse.js";
 import { isValidObjectId } from "../utils/validation.js";

@@ -312,12 +312,12 @@ const Meeting = () => {
       {isHR ? <HRSideNavber /> : <SideNavbar />}
       <main className="flex-1 min-h-screen p-4 lg:p-8 bg-mesh-light">
         <div className="mx-auto max-w-6xl space-y-6">
-          <div className="flex items-start justify-between gap-4 flex-wrap animate-fade-in-down">
+          <div className="relative z-30 flex items-start justify-between gap-4 flex-wrap animate-fade-in-down">
             <Heading
               heading="Meetings"
               subtitle="Create, join and manage all your meetings in one place."
             />
-            <div className="relative" ref={menuRef}>
+            <div className="relative ml-auto" ref={menuRef}>
               <Button
                 label="New Meeting"
                 onClick={() => setMenuOpen((m) => !m)}

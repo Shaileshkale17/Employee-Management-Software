@@ -3,7 +3,7 @@ import InputBox from "../components/InputBox";
 import Button from "../components/Button";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { login, setPendingMfa } from "../redux/slices/authSlice";
 import { api } from "../utils/api";
 import { Mail, Lock, Building, Users, Calendar, ChartColumn, Eye, EyeOff, Check } from "lucide-react";
@@ -26,6 +26,13 @@ const Login = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
+  const { user } = useSelector((state) => state?.auth || {});
+
+  useEffect(() => {
+    if (user?.token) {
+      navigate(location.state?.from || "/overview", { replace: true });
+    }
+  }, [user?.token, navigate, location.state?.from]);
 
   useEffect(() => {
     emailRef.current?.focus();
